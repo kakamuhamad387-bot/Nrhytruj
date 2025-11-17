@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>My app</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chess Game vs AI</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(to right, #2c3e50, #4a6491);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 20px;
+            background-color: #34495e;
+            color: white;
+        }
+        
+        .player-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .player-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+        }
+        
+        .human-player .player-color {
+            background-color: #f0d9b5;
+        }
+        
+        .ai-player .player-color {
+            background-color: #b58863;
+        }
+        
+        .game-area {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 20px;
+            gap: 20px;
+        }
+        
+        .chess-board {
+            flex: 1;
+            min-width: 400px;
+            aspect-ratio: 1/1;
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            grid-template-rows: repeat(8, 1fr);
+            border: 5px solid #5d4037;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .square {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+        
+        .square.white {
+            background-color: #f0d9b5;
+        }
+        
+        .square.black {
+            background-color: #b58863;
+        }
+        
+        .square.selected {
+            background-color: #aec6cf;
+        }
+        
+        .square.valid-move::after {
+            content: '';
+            position: absolute;
+            width: 25%;
+            height: 25%;
+            border-radius: 50%;
+            background-color: rgba(0, 0, 0, 0.3);
+        }
+        
+        .square.valid-capture::after {
+            content: '';
+            position: absolute;
+            width: 90%;
+            height: 90%;
+            border-radius: 50%;
+            border: 5px solid rgba(0, 0, 0, 0.3);
+            background-color: transparent;
+        }
+        
+        .controls {
+            flex: 1;
+            min-width: 250px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .move-history {
+            background-color: #ecf0f1;
+            border-radius: 10px;
+            padding: 15px;
+            flex: 1;
+            overflow-y: auto;
+            max-height: 300px;
+            box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .move-history h3 {
+            margin-bottom: 10px;
+            color: #2c3e50;
+            border-bottom: 2px solid #bdc3c7;
+            padding-bottom: 5px;
+        }
+        
+        .moves {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5px;
+        }
+        
+        .move {
+            padding: 5px 10px;
+            background-color: white;
+            border-radius: 5px;
+            font-family: monospace;
+        }
+        
+        .move:nth-child(odd) {
+            background-color: #f5f5f5;
+        }
+        
+        .game-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .difficulty-controls {
+            display: flex;
+            gap: 10px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 3px 5px rgba(0, 0, 0, 0.2);
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        button:active {
+            transform: translateY(1px);
+        }
+        
+        .primary-btn {
+            background: linear-gradient(to right, #3498db, #2980b9);
+        }
+        
+        .secondary-btn {
+            background: linear-gradient(to right, #e74c3c, #c0392b);
+        }
+        
+        .ai-thinking {
+            background: linear-gradient(to right, #9b59b6, #8e44ad);
+        }
+        
+        .status {
+            background-color: #2c3e50;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        
+        .ai-indicator {
+            display: none;
+            background-color: #9b59b6;
+            color: white;
+            padding: 10px;
+            text-align: center;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+        
+        @media (max-width: 768px) {
+            .game-area {
+                flex-direction: column;
+            }
+            
+            .chess-board {
+                min-width: 100%;
+            }
+            
+            .difficulty-controls {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Chess vs AI</h1>
+            <p>Test your skills against our chess engine</p>
+        </header>
+        
+        <div class="game-info">
+            <div class="player-info human-player">
+                <div class="player-color"></div>
+                <span>You (White)</span>
+            </div>
+            <div class="player-info ai-player">
+                <div class="player-color"></div>
+                <span>AI (Black)</span>
+            </div>
+        </div>
+        
+        <div class="game-area">
+            <div class="chess-board" id="chessBoard">
+                <!-- Chess board will be generated by JavaScript -->
+            </div>
+            
+            <div class="controls">
+                <div class="ai-indicator" id="aiThinking">
+                    AI is thinking... <span id="thinkingDots"></span>
+                </div>
+                
+                <div class="move-history">
+                    <h3>Move History</h3>
+                    <div class="moves" id="moveHistory">
+                        <!-- Move history will be populated by JavaScript -->
+                    </div>
+                </div>
+                
+                <div class="game-controls">
+                    <div class="difficulty-controls">
+                        <button class="primary-btn" id="easyBtn">Easy</button>
+                        <button class="primary-btn" id="mediumBtn">Medium</button>
+                        <button class="primary-btn" id="hardBtn">Hard</button>
+                    </div>
+                    <button class="primary-btn" id="newGameBtn">New Game</button>
+                    <button class="secondary-btn" id="undoBtn">Undo Move</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="status" id="gameStatus">
+            Your turn (White)
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const chessBoard = document.getElementById('chessBoard');
+            const moveHistory = document.getElementById('moveHistory');
+            const gameStatus = document.getElementById('gameStatus');
+            const newGameBtn = document.getElementById('newGameBtn');
+            const undoBtn = document.getElementById('undoBtn');
+            const easyBtn = document.getElementById('easyBtn');
+            const mediumBtn = document.getElementById('mediumBtn');
+            const hardBtn = document.getElementById('hardBtn');
+            const aiThinking = document.getElementById('aiThinking');
+            const thinkingDots = document.getElementById('thinkingDots');
+            
+            let boardState = [];
+            let currentPlayer = 'white'; // Human is white, AI is black
+            let selectedPiece = null;
+            let validMoves = [];
+            let moveHistoryList = [];
+            let aiDifficulty = 2; // Default: Medium (depth 2)
+            let gameActive = true;
+            let thinkingInterval;
+            
+            // Piece values for evaluation
+            const PIECE_VALUES = {
+                pawn: 10,
+                knight: 30,
+                bishop: 30,
+                rook: 50,
+                queen: 90,
+                king: 900
+            };
+            
+            // Initialize the chess board
+            function initializeBoard() {
+                // Clear the board
+                chessBoard.innerHTML = '';
+                boardState = Array(8).fill().map(() => Array(8).fill(null));
+                
+                // Set up pieces in starting position
+                // Pawns
+                for (let i = 0; i < 8; i++) {
+                    boardState[1][i] = { type: 'pawn', color: 'black' };
+                    boardState[6][i] = { type: 'pawn', color: 'white' };
+                }
+                
+                // Other pieces
+                const pieceOrder = ['rook', 'knight', 'bishop', 'queen', 'king', 'bishop', 'knight', 'rook'];
+                for (let i = 0; i < 8; i++) {
+                    boardState[0][i] = { type: pieceOrder[i], color: 'black' };
+                    boardState[7][i] = { type: pieceOrder[i], color: 'white' };
+                }
+                
+                // Create the board UI
+                for (let row = 0; row < 8; row++) {
+                    for (let col = 0; col < 8; col++) {
+                        const square = document.createElement('div');
+                        square.className = `square ${(row + col) % 2 === 0 ? 'white' : 'black'}`;
+                        square.dataset.row = row;
+                        square.dataset.col = col;
+                        
+                        // Add piece if exists
+                        const piece = boardState[row][col];
+                        if (piece) {
+                            square.textContent = getPieceSymbol(piece.type, piece.color);
+                        }
+                        
+                        square.addEventListener('click', handleSquareClick);
+                        chessBoard.appendChild(square);
+                    }
+                }
+                
+                // Reset game state
+                currentPlayer = 'white';
+                selectedPiece = null;
+                validMoves = [];
+                moveHistoryList = [];
+                gameActive = true;
+                updateMoveHistory();
+                updateGameStatus();
+                hideAIThinking();
+            }
+            
+            // Get Unicode symbol for chess piece
+            function getPieceSymbol(type, color) {
+                const symbols = {
+                    white: {
+                        king: '♔',
+                        queen: '♕',
+                        rook: '♖',
+                        bishop: '♗',
+                        knight: '♘',
+                        pawn: '♙'
+                    },
+                    black: {
+                        king: '♚',
+                        queen: '♛',
+                        rook: '♜',
+                        bishop: '♝',
+                        knight: '♞',
+                        pawn: '♟'
+                    }
+                };
+                return symbols[color][type];
+            }
+            
+            // Handle square click
+            function handleSquareClick(event) {
+                if (!gameActive || currentPlayer !== 'white') return;
+                
+                const row = parseInt(event.target.dataset.row);
+                const col = parseInt(event.target.dataset.col);
+                
+                // If a piece is already selected
+                if (selectedPiece) {
+                    // Check if the clicked square is a valid move
+                    const isValidMove = validMoves.some(move => 
+                        move.row === row && move.col === col
+                    );
+                    
+                    if (isValidMove) {
+                        // Move the piece
+                        movePiece(selectedPiece.row, selectedPiece.col, row, col);
+                        clearSelection();
+                        
+                        // If game is still active, let AI make a move
+                        if (gameActive && currentPlayer === 'black') {
+                            setTimeout(makeAIMove, 500);
+                        }
+                    } else {
+                        // If clicking on another piece of the same color, select it
+                        const piece = boardState[row][col];
+                        if (piece && piece.color === currentPlayer) {
+                            selectPiece(row, col);
+                        } else {
+                            clearSelection();
+                        }
+                    }
+                } else {
+                    // Select a piece if it's the current player's piece
+                    const piece = boardState[row][col];
+                    if (piece && piece.color === currentPlayer) {
+                        selectPiece(row, col);
+                    }
+                }
+            }
+            
+            // Select a piece and show valid moves
+            function selectPiece(row, col) {
+                clearSelection();
+                
+                selectedPiece = { row, col };
+                const square = document.querySelector(`.square[data-row="${row}"][data-col="${col}"]`);
+                square.classList.add('selected');
+                
+                // Calculate valid moves
+                validMoves = calculateValidMoves(row, col);
+                
+                // Highlight valid moves
+                validMoves.forEach(move => {
+                    const moveSquare = document.querySelector(`.square[data-row="${move.row}"][data-col="${move.col}"]`);
+                    if (boardState[move.row][move.col]) {
+                        moveSquare.classList.add('valid-capture');
+                    } else {
+                        moveSquare.classList.add('valid-move');
+                    }
+                });
+            }
+            
+            // Clear selection and valid move highlights
+            function clearSelection() {
+                document.querySelectorAll('.square.selected').forEach(square => {
+                    square.classList.remove('selected');
+                });
+                
+                document.querySelectorAll('.square.valid-move, .square.valid-capture').forEach(square => {
+                    square.classList.remove('valid-move', 'valid-capture');
+                });
+                
+                selectedPiece = null;
+                validMoves = [];
+            }
+            
+            // Calculate valid moves for a piece
+            function calculateValidMoves(row, col) {
+                const piece = boardState[row][col];
+                const moves = [];
+                
+                if (piece.type === 'pawn') {
+                    const direction = piece.color === 'white' ? -1 : 1;
+                    const startRow = piece.color === 'white' ? 6 : 1;
+                    
+                    // Move forward
+                    if (isInBounds(row + direction, col) && !boardState[row + direction][col]) {
+                        moves.push({ row: row + direction, col });
+                        
+                        // Initial double move
+                        if (row === startRow && !boardState[row + 2 * direction][col]) {
+                            moves.push({ row: row + 2 * direction, col });
+                        }
+                    }
+                    
+                    // Capture diagonally
+                    for (let offset of [-1, 1]) {
+                        if (isInBounds(row + direction, col + offset) && 
+                            boardState[row + direction][col + offset] && 
+                            boardState[row + direction][col + offset].color !== piece.color) {
+                            moves.push({ row: row + direction, col: col + offset });
+                        }
+                    }
+                } else if (piece.type === 'knight') {
+                    const knightMoves = [
+                        { row: row - 2, col: col - 1 }, { row: row - 2, col: col + 1 },
+                        { row: row - 1, col: col - 2 }, { row: row - 1, col: col + 2 },
+                        { row: row + 1, col: col - 2 }, { row: row + 1, col: col + 2 },
+                        { row: row + 2, col: col - 1 }, { row: row + 2, col: col + 1 }
+                    ];
+                    
+                    knightMoves.forEach(move => {
+                        if (isInBounds(move.row, move.col) && 
+                            (!boardState[move.row][move.col] || 
+                             boardState[move.row][move.col].color !== piece.color)) {
+                            moves.push(move);
+                        }
+                    });
+                } else {
+                    // For other pieces, define movement directions
+                    const directions = [];
+                    
+                    if (piece.type === 'rook' || piece.type === 'queen') {
+                        directions.push(...[
+                            { dr: -1, dc: 0 }, { dr: 1, dc: 0 }, 
+                            { dr: 0, dc: -1 }, { dr: 0, dc: 1 }
+                        ]);
+                    }
+                    
+                    if (piece.type === 'bishop' || piece.type === 'queen') {
+                        directions.push(...[
+                            { dr: -1, dc: -1 }, { dr: -1, dc: 1 }, 
+                            { dr: 1, dc: -1 }, { dr: 1, dc: 1 }
+                        ]);
+                    }
+                    
+                    if (piece.type === 'king') {
+                        directions.push(...[
+                            { dr: -1, dc: -1 }, { dr: -1, dc: 0 }, { dr: -1, dc: 1 },
+                            { dr: 0, dc: -1 }, { dr: 0, dc: 1 },
+                            { dr: 1, dc: -1 }, { dr: 1, dc: 0 }, { dr: 1, dc: 1 }
+                        ]);
+                    }
+                    
+                    // Calculate moves for each direction
+                    directions.forEach(dir => {
+                        let r = row + dir.dr;
+                        let c = col + dir.dc;
+                        
+                        // For sliding pieces (rook, bishop, queen)
+                        if (piece.type === 'rook' || piece.type === 'bishop' || piece.type === 'queen') {
+                            while (isInBounds(r, c)) {
+                                if (!boardState[r][c]) {
+                                    moves.push({ row: r, col: c });
+                                } else {
+                                    if (boardState[r][c].color !== piece.color) {
+                                        moves.push({ row: r, col: c });
+                                    }
+                                    break;
+                                }
+                                r += dir.dr;
+                                c += dir.dc;
+                            }
+                        } else { // For king
+                            if (isInBounds(r, c) && 
+                                (!boardState[r][c] || boardState[r][c].color !== piece.color)) {
+                                moves.push({ row: r, col: c });
+                            }
+                        }
+                    });
+                }
+                
+                return moves;
+            }
+            
+            // Check if coordinates are within the board
+            function isInBounds(row, col) {
+                return row >= 0 && row < 8 && col >= 0 && col < 8;
+            }
+            
+            // Move a piece from one square to another
+            function movePiece(fromRow, fromCol, toRow, toCol) {
+                const piece = boardState[fromRow][fromCol];
+                const capturedPiece = boardState[toRow][toCol];
+                
+                // Update board state
+                boardState[toRow][toCol] = piece;
+                boardState[fromRow][fromCol] = null;
+                
+                // Update UI
+                const fromSquare = document.querySelector(`.square[data-row="${fromRow}"][data-col="${fromCol}"]`);
+                const toSquare = document.querySelector(`.square[data-row="${toRow}"][data-col="${toCol}"]`);
+                
+                toSquare.textContent = fromSquare.textContent;
+                fromSquare.textContent = '';
+                
+                // Record move
+                const moveNotation = getMoveNotation(piece, fromRow, fromCol, toRow, toCol, capturedPiece);
+                moveHistoryList.push({
+                    player: currentPlayer,
+                    notation: moveNotation,
+                    from: { row: fromRow, col: fromCol },
+                    to: { row: toRow, col: toCol },
+                    piece: piece,
+                    captured: capturedPiece
+                });
+                
+                // Check for game end conditions
+                if (capturedPiece && capturedPiece.type === 'king') {
+                    gameActive = false;
+                    gameStatus.textContent = `${currentPlayer === 'white' ? 'You' : 'AI'} win by capturing the king!`;
+                    return;
+                }
+                
+                // Switch player
+                currentPlayer = currentPlayer === 'white' ? 'black' : 'white';
+                
+                updateMoveHistory();
+                updateGameStatus();
+            }
+            
+            // Generate algebraic notation for a move
+            function getMoveNotation(piece, fromRow, fromCol, toRow, toCol, capturedPiece) {
+                const files = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+                const ranks = ['8', '7', '6', '5', '4', '3', '2', '1'];
+                
+                let notation = '';
+                
+                if (piece.type !== 'pawn') {
+                    notation += piece.type === 'knight' ? 'N' : piece.type[0].toUpperCase();
+                }
+                
+                if (capturedPiece) {
+                    if (piece.type === 'pawn') {
+                        notation += files[fromCol];
+                    }
+                    notation += 'x';
+                }
+                
+                notation += files[toCol] + ranks[toRow];
+                
+                return notation;
+            }
+            
+            // Update the move history display
+            function updateMoveHistory() {
+                moveHistory.innerHTML = '';
+                
+                for (let i = 0; i < moveHistoryList.length; i += 2) {
+                    const moveNumber = Math.floor(i / 2) + 1;
+                    const whiteMove = moveHistoryList[i];
+                    const blackMove = moveHistoryList[i + 1];
+                    
+                    const moveElement = document.createElement('div');
+                    moveElement.className = 'move';
+                    moveElement.textContent = `${moveNumber}. ${whiteMove.notation}`;
+                    
+                    if (blackMove) {
+                        moveElement.textContent += ` ${blackMove.notation}`;
+                    }
+                    
+                    moveHistory.appendChild(moveElement);
+                }
+                
+                // Scroll to bottom
+                moveHistory.scrollTop = moveHistory.scrollHeight;
+            }
+            
+            // Update the game status display
+            function updateGameStatus() {
+                if (currentPlayer === 'white') {
+                    gameStatus.textContent = 'Your turn (White)';
+                } else {
+                    gameStatus.textContent = 'AI thinking (Black)...';
+                }
+            }
+            
+            // Show AI thinking indicator
+            function showAIThinking() {
+                aiThinking.style.display = 'block';
+                let dots = 0;
+                thinkingInterval = setInterval(() => {
+                    dots = (dots + 1) % 4;
+                    thinkingDots.textContent = '.'.repeat(dots);
+                }, 500);
+            }
+            
+            // Hide AI thinking indicator
+            function hideAIThinking() {
+                aiThinking.style.display = 'none';
+                if (thinkingInterval) {
+                    clearInterval(thinkingInterval);
+                }
+            }
+            
+            // Make AI move using Minimax algorithm
+            function makeAIMove() {
+                if (!gameActive || currentPlayer !== 'black') return;
+                
+                showAIThinking();
+                
+                // Use setTimeout to allow UI to update and show thinking indicator
+                setTimeout(() => {
+                    const bestMove = findBestMove();
+                    
+                    if (bestMove) {
+                        movePiece(bestMove.from.row, bestMove.from.col, bestMove.to.row, bestMove.to.col);
+                    }
+                    
+                    hideAIThinking();
+                }, 1000); // Add delay to make AI seem like it's thinking
+            }
+            
+            // Find the best move using Minimax with alpha-beta pruning
+            function findBestMove() {
+                let bestScore = -Infinity;
+                let bestMove = null;
+                
+                // Get all possible moves for AI (black)
+                const allMoves = getAllPossibleMoves('black');
+                
+                // Try each move and evaluate using Minimax
+                for (const move of allMoves) {
+                    // Make the move
+                    const capturedPiece = boardState[move.to.row][move.to.col];
+                    const movingPiece = boardState[move.from.row][move.from.col];
+                    
+                    boardState[move.to.row][move.to.col] = movingPiece;
+                    boardState[move.from.row][move.from.col] = null;
+                    
+                    // Evaluate the move
+                    const score = minimax(aiDifficulty - 1, -Infinity, Infinity, false);
+                    
+                    // Undo the move
+                    boardState[move.from.row][move.from.col] = movingPiece;
+                    boardState[move.to.row][move.to.col] = capturedPiece;
+                    
+                    // Update best move if needed
+                    if (score > bestScore) {
+                        bestScore = score;
+                        bestMove = move;
+                    }
+                }
+                
+                return bestMove;
+            }
+            
+            // Minimax algorithm with alpha-beta pruning
+            function minimax(depth, alpha, beta, isMaximizing) {
+                // Base case: reached maximum depth or game over
+                if (depth === 0) {
+                    return evaluateBoard();
+                }
+                
+                const player = isMaximizing ? 'black' : 'white';
+                const allMoves = getAllPossibleMoves(player);
+                
+                if (isMaximizing) {
+                    let maxEval = -Infinity;
+                    
+                    for (const move of allMoves) {
+                        // Make the move
+                        const capturedPiece = boardState[move.to.row][move.to.col];
+                        const movingPiece = boardState[move.from.row][move.from.col];
+                        
+                        boardState[move.to.row][move.to.col] = movingPiece;
+                        boardState[move.from.row][move.from.col] = null;
+                        
+                        // Recursive evaluation
+                        const eval = minimax(depth - 1, alpha, beta, false);
+                        
+                        // Undo the move
+                        boardState[move.from.row][move.from.col] = movingPiece;
+                        boardState[move.to.row][move.to.col] = capturedPiece;
+                        
+                        maxEval = Math.max(maxEval, eval);
+                        alpha = Math.max(alpha, eval);
+                        
+                        if (beta <= alpha) {
+                            break; // Beta cutoff
+                        }
+                    }
+                    
+                    return maxEval;
+                } else {
+                    let minEval = Infinity;
+                    
+                    for (const move of allMoves) {
+                        // Make the move
+                        const capturedPiece = boardState[move.to.row][move.to.col];
+                        const movingPiece = boardState[move.from.row][move.from.col];
+                        
+                        boardState[move.to.row][move.to.col] = movingPiece;
+                        boardState[move.from.row][move.from.col] = null;
+                        
+                        // Recursive evaluation
+                        const eval = minimax(depth - 1, alpha, beta, true);
+                        
+                        // Undo the move
+                        boardState[move.from.row][move.from.col] = movingPiece;
+                        boardState[move.to.row][move.to.col] = capturedPiece;
+                        
+                        minEval = Math.min(minEval, eval);
+                        beta = Math.min(beta, eval);
+                        
+                        if (beta <= alpha) {
+                            break; // Alpha cutoff
+                        }
+                    }
+                    
+                    return minEval;
+                }
+            }
+            
+            // Evaluate the current board state
+            function evaluateBoard() {
+                let score = 0;
+                
+                // Sum up piece values
+                for (let row = 0; row < 8; row++) {
+                    for (let col = 0; col < 8; col++) {
+                        const piece = boardState[row][col];
+                        if (piece) {
+                            const value = PIECE_VALUES[piece.type];
+                            score += piece.color === 'black' ? value : -value;
+                        }
+                    }
+                }
+                
+                return score;
+            }
+            
+            // Get all possible moves for a player
+            function getAllPossibleMoves(player) {
+                const moves = [];
+                
+                for (let row = 0; row < 8; row++) {
+                    for (let col = 0; col < 8; col++) {
+                        const piece = boardState[row][col];
+                        if (piece && piece.color === player) {
+                            const pieceMoves = calculateValidMoves(row, col);
+                            pieceMoves.forEach(move => {
+                                moves.push({
+                                    from: { row, col },
+                                    to: { row: move.row, col: move.col }
+                                });
+                            });
+                        }
+                    }
+                }
+                
+                return moves;
+            }
+            
+            // Event listeners for buttons
+            newGameBtn.addEventListener('click', initializeBoard);
+            
+            undoBtn.addEventListener('click', function() {
+                if (moveHistoryList.length > 0 && currentPlayer === 'white') {
+                    // Undo last two moves (player and AI)
+                    const movesToUndo = currentPlayer === 'white' ? 2 : 1;
+                    
+                    for (let i = 0; i < movesToUndo && moveHistoryList.length > 0; i++) {
+                        const lastMove = moveHistoryList.pop();
+                        
+                        // Restore the piece to its original position
+                        boardState[lastMove.from.row][lastMove.from.col] = lastMove.piece;
+                        boardState[lastMove.to.row][lastMove.to.col] = lastMove.captured;
+                        
+                        // Update UI
+                        const fromSquare = document.querySelector(`.square[data-row="${lastMove.from.row}"][data-col="${lastMove.from.col}"]`);
+                        const toSquare = document.querySelector(`.square[data-row="${lastMove.to.row}"][data-col="${lastMove.to.col}"]`);
+                        
+                        fromSquare.textContent = getPieceSymbol(lastMove.piece.type, lastMove.piece.color);
+                        toSquare.textContent = lastMove.captured ? 
+                            getPieceSymbol(lastMove.captured.type, lastMove.captured.color) : '';
+                        
+                        // Switch back to the previous player
+                        currentPlayer = lastMove.player;
+                    }
+                    
+                    gameActive = true;
+                    updateMoveHistory();
+                    updateGameStatus();
+                    clearSelection();
+                }
+            });
+            
+            // Difficulty buttons
+            easyBtn.addEventListener('click', function() {
+                aiDifficulty = 1;
+                setActiveDifficultyButton(easyBtn);
+            });
+            
+            mediumBtn.addEventListener('click', function() {
+                aiDifficulty = 2;
+                setActiveDifficultyButton(mediumBtn);
+            });
+            
+            hardBtn.addEventListener('click', function() {
+                aiDifficulty = 3;
+                setActiveDifficultyButton(hardBtn);
+            });
+            
+            function setActiveDifficultyButton(activeButton) {
+                [easyBtn, mediumBtn, hardBtn].forEach(btn => {
+                    btn.classList.remove('ai-thinking');
+                    btn.classList.add('primary-btn');
+                });
+                activeButton.classList.remove('primary-btn');
+                activeButton.classList.add('ai-thinking');
+            }
+            
+            // Initialize the game
+            initializeBoard();
+            setActiveDifficultyButton(mediumBtn);
+        });
+    </script>
+</body>
+</html>
+    
+  </body>
+  
+</html>
